@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ISO policy builder</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+body{margin:0}[hidden]{display:none!important}
+
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#4d5960,#a9b8c0);--panel:light-dark(#e3ecf0,#1b2a32);--line:light-dark(#b9c6cc,#3a4c56);--red:light-dark(#c8100a,#ff6a5e);--slate:light-dark(#235c76,#8cc4de);--paper:light-dark(#fff,#16232a);--onred:light-dark(#fff,#10191e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:auto}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px);overflow-wrap:anywhere}h2{font-size:30px}h3{font-size:20px;margin:24px 0 8px}
+p{margin:0 0 12px;max-width:70ch}
+button,select,input,textarea{font:inherit;color:inherit;border-radius:3px}
+button{min-height:44px;padding:8px 16px;border:1px solid var(--ink);background:transparent;cursor:pointer;font-weight:500}
+button.go{background:var(--red);border-color:var(--red);color:var(--onred)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);background:var(--paper)}
+textarea{min-height:300px;line-height:1.5}
+input[type=checkbox]{width:20px;min-height:20px;height:20px;accent-color:var(--red);flex:none;margin:0}
+label{display:block;font-size:14px;font-weight:500}label>input,label>select{margin-top:4px;font-size:16px;font-weight:400}
+.top{border-top:6px solid var(--red);padding-block:18px 24px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.top .row{justify-content:space-between;margin-bottom:26px}.top .row b{font-size:15px}
+.pick{flex:1 1 220px;max-width:360px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:14px;color:var(--mute)}.facts b{color:var(--ink);font-size:20px}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+.tabs{background:var(--panel)}.tabs .in{display:flex;overflow-x:auto}
+.tabs button{border:0;border-bottom:4px solid transparent;border-radius:0;flex:none;padding:12px 16px}
+.tabs button[aria-selected=true]{border-color:var(--red);font-weight:600}
+main{padding-block:28px 64px}
+.split{display:grid;grid-template-columns:270px minmax(0,1fr);gap:32px;align-items:start}
+.list h4{margin:16px 0 4px;font-size:14px;color:var(--mute);font-weight:500}.list h4:first-child{margin-top:0}
+.list button{display:block;width:100%;text-align:left;border:0;padding:9px 12px;font-weight:400}
+.list button[aria-current=true]{background:var(--panel);font-weight:600}
+#jump{display:none}
+.doc{border:1px solid var(--line);background:var(--paper);padding:clamp(18px,4vw,44px);box-shadow:0 6px 24px #0001}
+.doc dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:18px 0;padding:14px 0;border-block:1px solid var(--line);font-size:14px}
+dt{color:var(--mute)}dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.doc li{margin-bottom:8px;max-width:72ch;overflow-wrap:anywhere}.doc ol,.doc ul{padding-left:24px;margin:0}
+.acts{margin-bottom:14px}.ai{margin-top:14px;padding:16px;background:var(--panel)}.ai .row input{flex:1 1 240px;width:auto}
+fieldset{border:0;padding:0;margin:0 0 30px}legend{font:600 22px "Source Serif 4",Georgia,serif;padding:0;margin-bottom:12px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px;font-weight:400}
+.bar{height:14px;background:var(--panel);margin:12px 0 24px}.bar i{display:block;height:100%;background:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;font-size:14px;color:var(--mute);font-weight:500;border-bottom:2px solid var(--ink);padding:8px}
+td{border-bottom:1px solid var(--line);padding:8px;vertical-align:middle;overflow-wrap:anywhere}
+td select{width:150px}.auth{max-width:420px;display:grid;gap:14px;margin:auto}.auth p{margin:0}#autherr{color:var(--red)}
+.file{border:1px solid var(--ink);border-radius:3px;min-height:44px;padding:10px 16px;font-size:16px;cursor:pointer;position:relative}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0;height:100%}.file:focus-within{outline:3px solid var(--slate)}
+.risk{display:grid;grid-template-columns:92px minmax(0,1fr);gap:20px;border-top:1px solid var(--line);padding-block:20px}.sc{font-size:14px;color:var(--mute)}.sc b{display:block;font:600 44px/1 "Source Serif 4",Georgia,serif;color:var(--ink)}.sc.hi,.sc.hi b{color:var(--red)}.wide{grid-column:1/-1}.no td{color:var(--mute)}
+#msg{position:fixed;left:50%;translate:-50% 0;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:3px;max-width:calc(100vw - 32px);width:max-content}
+@media(max-width:760px){.risk{grid-template-columns:minmax(0,1fr);gap:8px}.split{grid-template-columns:minmax(0,1fr);gap:16px}.list{display:none}#jump{display:block}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}}
+</style>
+<script>window.SB_CONFIG={url:"https://vjzqwciuqlbmiiqelkfx.supabase.co",key:"sb_publishable_ynUMYel_H8JBfkcqrLhRGA_XDU5VITW"}</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+<header class="band top"><div class="in">
+<div class="row"><b>ISO policy builder</b><div class="row" style="margin:0;flex:1 1 300px;justify-content:flex-end"><select id="client" class="pick" aria-label="Client"></select><button id="new">New client</button><button id="acct" hidden>Sign in</button></div></div>
+<h1 id="name"></h1><div class="facts" id="facts"></div><p class="note" id="save" role="status"></p>
+</div></header>
+<nav class="band tabs"><div class="in" role="tablist" id="tabs"></div></nav>
+<main class="band"><div class="in" id="view"></div></main>
+<div id="msg" role="status" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const BASE={company:'',business:'software development',people:25,city:'',email:'Google Workspace',cloud:'AWS',repo:'GitHub',owner:'',approver:'',date:today(),mode:'hybrid',dev:true,outdev:false,cloudUse:true,pii:true,india:true,eu:false,server:false,pw:12,review:'quarterly',backup:'daily',rto:8,patch:14,logs:180,text:{},check:{},soa:{},risks:[],versions:[]};
+const SAMPLE={...BASE,company:'Neelkamal Softworks Pvt Ltd',city:'Pune',people:38,owner:'Asha Rao',approver:'Vikram Shah',eu:true,check:{'Scope of the ISMS':2,'Risk assessment and treatment method':1},risks:[{t:'Staff sign-in details stolen through a phishing email',l:4,i:4,treat:'Reduce',owner:'Asha Rao',plan:'Turn on multi-factor authentication everywhere and run phishing exercises',after:6,st:'In progress'},{t:'Customer data left in a test database',l:3,i:4,treat:'Reduce',owner:'Development lead',plan:'Mask data before it is copied and check test systems monthly',after:4,st:'Open'}]};
+const C=Object.fromEntries(`5.1 Information security policies|5.2 Security roles and responsibilities|5.3 Segregation of duties|5.4 Management responsibilities|5.5 Contact with authorities|5.6 Contact with special interest groups|5.7 Threat intelligence|5.8 Security in project management|5.9 Inventory of information and assets|5.10 Acceptable use of assets|5.11 Return of assets|5.12 Classification of information|5.13 Labelling of information|5.14 Information transfer|5.15 Access control|5.16 Identity management|5.17 Authentication information|5.18 Access rights|5.19 Security in supplier relationships|5.20 Security in supplier agreements|5.21 Security in the ICT supply chain|5.22 Monitoring of supplier services|5.23 Security for cloud services|5.24 Incident management planning|5.25 Assessment of security events|5.26 Response to incidents|5.27 Learning from incidents|5.28 Collection of evidence|5.29 Security during disruption|5.30 ICT readiness for continuity|5.31 Legal and contractual requirements|5.32 Intellectual property rights|5.33 Protection of records|5.34 Privacy and personal data|5.35 Independent review of security|5.36 Compliance with policies|5.37 Documented operating procedures|6.1 Screening|6.2 Terms of employment|6.3 Awareness and training|6.4 Disciplinary process|6.5 Duties after leaving or role change|6.6 Confidentiality agreements|6.7 Remote working|6.8 Reporting security events|7.1 Physical security perimeters|7.2 Physical entry|7.3 Securing offices and rooms|7.4 Physical security monitoring|7.5 Physical and environmental threats|7.6 Working in secure areas|7.7 Clear desk and clear screen|7.8 Equipment siting and protection|7.9 Assets off premises|7.10 Storage media|7.11 Supporting utilities|7.12 Cabling security|7.13 Equipment maintenance|7.14 Secure disposal of equipment|8.1 User endpoint devices|8.2 Privileged access|8.3 Information access restriction|8.4 Access to source code|8.5 Secure authentication|8.6 Capacity management|8.7 Protection against malware|8.8 Technical vulnerabilities|8.9 Configuration management|8.10 Information deletion|8.11 Data masking|8.12 Data leakage prevention|8.13 Information backup|8.14 Redundancy of facilities|8.15 Logging|8.16 Monitoring activities|8.17 Clock synchronisation|8.18 Use of privileged utilities|8.19 Software installation|8.20 Network security|8.21 Security of network services|8.22 Segregation of networks|8.23 Web filtering|8.24 Use of cryptography|8.25 Secure development life cycle|8.26 Application security requirements|8.27 Secure architecture|8.28 Secure coding|8.29 Security testing|8.30 Outsourced development|8.31 Separate environments|8.32 Change management|8.33 Test information|8.34 Protection during audit testing`.split('|').map(x=>{const i=x.indexOf(' ');return[x.slice(0,i),x.slice(i+1)]}));
+const own=c=>c.owner||'the ISMS owner',top=c=>c.approver||'top management',co=c=>c.company||'the company';
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+// Each policy: id, title, team, purpose, controls, statements(client), evidence
+const P=[
+['isp','Information security policy','Management',c=>`Sets the direction for protecting the information that ${co(c)} and its customers rely on.`,'5.1 5.2 5.3 5.4 5.5 5.6 5.7 5.8 5.35 5.36',c=>[
+`${co(c)} protects the confidentiality, integrity and availability of all information used in its ${c.business} work.`,
+`${cap(top(c))} approves this policy, provides the people and budget it needs, and reviews ISMS performance at least once a year.`,
+`${cap(own(c))} runs the ISMS day to day and reports its performance to ${top(c)}.`,
+`Measurable security objectives are set every year, each with an owner, a target and a due date.`,
+`Duties that conflict are split between people. ${c.people<30?'Where the team is too small to split them, a manager reviews the activity log and records the review.':'No one approves their own access, change or payment request.'}`,
+`${cap(own(c))} keeps an up-to-date contact list for authorities and follows at least one recognised source of threat information.`,
+`Every new project records its security risks and requirements before work starts.`,
+`The ISMS is audited by someone independent of the work being audited at least once a year.`,
+`The company meets its legal, regulatory and contractual security duties and continually improves the ISMS.`],['Signed information security policy','Security objectives with targets and results','Roles and responsibilities list','Threat information log']],
+['risk','Risk management policy','Management',()=>`Makes sure security risks are found, scored and treated in the same way every time.`,'5.7 5.8',c=>[
+`Risks are assessed at least once a year, and again after a major change, a serious incident or a new type of customer data.`,
+`Each risk is scored for likelihood and impact from 1 to 5. The two scores are multiplied to give the risk level.`,
+`A risk scoring 12 or more must be reduced, avoided or transferred. A lower risk may be accepted with a recorded reason.`,
+`Every risk has a named owner, who approves the treatment plan and the risk that remains.`,
+`Only ${top(c)} may accept a risk that stays at 12 or more after treatment.`,
+`Chosen controls are compared with Annex A of ISO/IEC 27001:2022 and recorded in the Statement of Applicability.`],['Risk register with scores and owners','Risk treatment plan with approvals']],
+['aup','Acceptable use policy','All staff',c=>`Tells everyone at ${co(c)} how to use company devices, accounts and information safely.`,'5.10 5.14 6.8 7.7 8.1 8.7 8.19 8.23',c=>[
+`Company devices and accounts are for company work. Limited personal use is allowed if it does not create risk.`,
+`Company and customer files are kept only in approved services such as ${c.email||'the company email and file service'}, never in personal email or storage.`,
+`Users install only software that is on the approved list. Anything else needs approval from the IT team.`,
+`Screens are locked whenever a device is left unattended, and lock by themselves within 10 minutes. Desks are cleared of confidential papers at the end of the day.`,
+`Customer data, source code, passwords and personal data must not be put into a public AI tool unless that tool has been approved for that data.`,
+`Confidential information sent outside the company is encrypted or shared through an access-controlled link.`,
+`Anything suspicious, including a lost device or a wrongly sent email, is reported to ${own(c)} straight away. No one is punished for an honest, prompt report.`,
+`The company may monitor its systems for security, within the law.`],['Signed acceptable use acknowledgements','Approved software list']],
+['asset','Asset and data classification policy','IT team',()=>`Makes sure every important asset has an owner and every piece of information gets the right level of protection.`,'5.9 5.11 5.12 5.13 5.14 7.9 7.10 7.14 8.10 8.11 8.12',c=>[
+`An asset register lists devices, software, cloud services and information sets, each with an owner. It is checked ${c.review==='monthly'?'quarterly':'every six months'}.`,
+`Information is classed as Public, Internal, Confidential or Restricted. Customer data is Confidential at minimum.`,
+`Confidential and Restricted documents show their class in the header, footer or file name.`,
+`Restricted information is shared only with named people and never leaves approved systems.`,
+`Assets are returned on or before a person's last working day and the return is recorded.`,
+`Equipment taken off site is approved, recorded and never left unattended.`,
+`Removable media is blocked by default. Exceptions are approved, encrypted and time-limited.`,
+`Data is deleted when its retention period ends. Devices are securely wiped or destroyed before reuse or disposal, with a record kept.`,
+...(c.pii?[`Personal data is masked wherever the full value is not needed, including in reports, support tickets and test systems.`]:[]),
+`Sharing outside the company from ${c.email||'the file service'} is restricted and reviewed.`],['Asset register','Media and device disposal records','Data retention schedule']],
+['access','Access control policy','IT team',c=>`Makes sure people can reach only the systems and data they need for their work at ${co(c)}.`,'5.15 5.16 5.17 5.18 8.2 8.3 8.5 8.18'+' 8.4',c=>[
+`Access is given on the basis of need and least privilege. The line manager requests it and the system owner approves it.`,
+`Every person has their own account. Shared accounts are not allowed unless ${own(c)} approves and logs the exception.`,
+`Multi-factor authentication is required for ${[c.email,c.cloudUse&&c.cloud,c.dev&&c.repo].filter(Boolean).join(', ')||'all company systems'}, remote access and all administrator accounts.`,
+`Passwords are at least ${c.pw} characters, are not reused, and are kept in an approved password manager. They are changed when there is any sign of compromise.`,
+`Administrator rights are held on a separate account, given to as few people as possible, and logged.`,
+`All access rights are reviewed ${c.review}. Privileged access is reviewed at least quarterly.`,
+`Access is removed by the end of a leaver's last working day, and immediately when the exit is not voluntary.`,
+`When a person changes role, access they no longer need is removed within two working days.`,
+...(c.dev?[`Write access to source code in ${c.repo||'the code repository'} is limited to the assigned project team.`]:[])],['Access request and approval records',`Access review records`,'Multi-factor authentication report','Leaver access removal records']],
+['crypto','Cryptography policy','IT team',()=>`Sets how encryption is used and how keys are protected.`,'8.24',c=>[
+`Data moving over public networks is encrypted with TLS 1.2 or later.`,
+`Laptops, phones, databases and backups that hold company or customer data are encrypted at rest with AES-256 or an equivalent.`,
+`Keys, passwords and tokens are kept in a managed secrets store, never in source code, chat or documents.`,
+`Keys are limited to named people and systems, rotated at least once a year, and replaced at once if exposed.`,
+`Certificates are listed with their expiry dates and renewed at least 14 days before they expire.`,
+`Customer or legal rules on encryption are followed where they are stricter than this policy.`],['Encryption status of devices and databases','Key and certificate register']],
+['ops','IT operations policy','IT team',c=>`Keeps ${co(c)}'s systems stable, patched and changed in a controlled way.`,'5.37 8.6 8.7 8.8 8.9 8.19 8.32 8.34 7.13',c=>[
+`Regular IT tasks have written procedures that someone else on the team could follow.`,
+`Changes to live systems are requested, risk-checked, tested and approved before release, with a way to roll back. Emergency changes are reviewed within two working days.`,
+`Critical security fixes are applied within ${c.patch} days of release, and within 48 hours where the weakness is known to be exploited. Other fixes are applied within ${Math.max(30,c.patch*2)} days.`,
+`Vulnerability scans run at least monthly, and an independent penetration test is done at least once a year for internet-facing systems.`,
+`Servers, laptops and cloud accounts follow a written secure baseline. Differences from it are corrected or approved.`,
+`Malware protection runs on every endpoint, updates by itself and cannot be turned off by users.`,
+`Capacity is monitored, with alerts set before limits are reached.`,
+`Audit tests on live systems are agreed in advance and use read-only access where possible.`],['Change records with approvals','Patch status report','Vulnerability scan results','Penetration test report and fixes','Secure configuration baseline']],
+['backup','Backup policy','IT team',()=>`Makes sure information can be recovered after loss, error or attack.`,'8.13',c=>[
+`Business and customer data is backed up ${c.backup}.`,
+`At least one copy is kept in a separate location or cloud account that everyday administrators cannot delete.`,
+`Backups are encrypted and access to them is limited.`,
+`Failed backups raise an alert and are fixed within one working day.`,
+`A restore test is done at least quarterly. The result and the time taken are recorded and compared with the ${c.rto}-hour recovery target.`,
+`Backups are kept for the period in the retention schedule and then securely deleted.`],['Backup job reports','Restore test records']],
+['log','Logging and monitoring policy','IT team',()=>`Makes sure unusual activity is recorded, noticed and followed up.`,'8.15 8.16 8.17',c=>[
+`Sign-ins, failed sign-ins, administrator actions, access changes and security alerts are logged on all important systems.`,
+`Logs are kept for at least ${c.logs} days${c.india?', stored so that they can be produced from within India when CERT-In requires them':''}.`,
+...(c.india&&c.logs<180?['The log period is below the 180 days in the CERT-In Directions of April 2022 and must be raised before this policy is approved.']:[]),
+`Logs are protected from change and deletion. Administrators cannot edit the logs of their own activity.`,
+`Alerts are reviewed every working day and high-severity alerts are sent to an on-call person.`,
+`All system clocks use the same trusted time source.`],['Log retention settings','Alert review records']],
+['net','Network and cloud security policy','IT team',c=>`Protects the networks${c.cloudUse?' and cloud services':''} that ${co(c)} depends on.`,'5.23 8.20 8.21 8.22 8.23 8.14',c=>[
+`Networks are protected by firewalls that block all traffic not specifically allowed. Rules are reviewed every six months.`,
+`Guest, office and production networks are kept separate.`,
+`Remote administration goes through a VPN or an equivalent secure gateway, never directly from the internet.`,
+`Known harmful websites are blocked on company devices.`,
+...(c.cloudUse?[`Cloud services are approved by ${own(c)} before use. The check covers data location, security certificates, exit terms and shared responsibilities.`,
+`In ${c.cloud||'the cloud platform'}, root or owner accounts are not used for daily work, storage is private by default, and activity logging is always on.`]:[]),
+`Services that must meet the ${c.rto}-hour recovery target run with enough redundancy to survive the failure of one component.`],['Network diagram','Firewall rule review records',"Cloud service register and approvals"]],
+['sdlc','Secure development policy','Development team',c=>`Builds security into the software ${co(c)} makes, from the first requirement to release.`,'8.4 8.25 8.26 8.27 8.28 8.29 8.30 8.31 8.32 8.33',c=>[
+`Security requirements are written down with the other requirements of each product or project.`,
+`Designs for new features that handle Confidential data get a threat review before coding.`,
+`Code is written to a secure coding standard that covers the OWASP Top 10. Developers are trained on it every year.`,
+`Every change in ${c.repo||'the code repository'} is reviewed by someone other than its author before it is merged.`,
+`Automated checks for code flaws, vulnerable libraries and exposed secrets run on every build. High-severity findings block release.`,
+`Development, test and production environments are separate, with separate credentials.`,
+`Real customer data is not used for testing unless it is masked and the customer has agreed.`,
+...(c.outdev?[`Outside developers follow this policy by contract. Their code goes through the same review and testing, and the company owns the result.`]:[])],['Code review records','Security test results by release','Secure coding training records']],
+['hr','Human resources security policy','HR team',c=>`Makes sure people joining, working at and leaving ${co(c)} understand and meet their security duties.`,'6.1 6.2 6.3 6.4 6.5 6.6 5.11',c=>[
+`Identity, education and past employment are checked before a person starts, in line with the law and the sensitivity of the role.`,
+`Employment contracts include security duties. A confidentiality agreement is signed before any access is given.`,
+`Security training is completed within the first week and repeated every year. A phishing exercise is run at least twice a year.`,
+`Breaches of policy are handled through a fair, written disciplinary process.`,
+`HR tells IT about joiners at least three working days ahead, and about leavers and role changes on the day they are confirmed.`,
+`Leavers are reminded in writing of the duties that continue after they leave.`],['Background check records','Signed confidentiality agreements','Training completion records','Joiner and leaver checklists']],
+['remote','Remote working policy','HR team',()=>`Keeps information safe when people work away from the office.`,'6.7 7.9 8.1',c=>[
+`${c.mode==='remote'?'All staff work remotely, so home workspaces are treated as the normal place of work.':'Remote work is allowed for roles approved by the line manager.'}`,
+`Only company-managed devices with disk encryption, malware protection and automatic screen lock may be used for company work.`,
+`Home Wi-Fi uses WPA2 or WPA3 with a changed default password. Public Wi-Fi is used only with the company VPN.`,
+`Family members and visitors must not use company devices or see Confidential information.`,
+`Confidential papers are not printed at home without approval, and are shredded after use.`,
+`Devices are never left visible in vehicles or unattended in public. A lost device is reported within one hour so that it can be locked and wiped.`],['Managed device list','Remote work approvals or agreement']],
+['phys','Physical security policy','Admin team',c=>`Prevents unauthorised access, damage and theft at ${co(c)}'s premises.`,'7.1 7.2 7.3 7.4 7.5 7.6 7.7 7.8 7.11 7.12 7.13',c=>[
+`${c.city?`The ${c.city} office`:'Each office'} is protected by controlled entry. Access cards or biometrics are personal and are not shared.`,
+`Visitors sign in, wear a badge and are accompanied at all times.`,
+`Entrances and sensitive areas are covered by CCTV. Recordings are kept for at least 30 days and access to them is limited.`,
+c.server?`The server room is locked, limited to named people and fitted with cooling, smoke detection and backup power. Every entry is logged.`:`Network equipment is kept in a locked cabinet that only the IT team can open.`,
+`Fire, flood and power risks are assessed yearly. Fire equipment and backup power are tested on schedule.`,
+`Power and network cables are protected from damage and tampering.`,
+`Equipment is serviced as the maker recommends. Data is removed or protected before a device leaves for repair.`],['Visitor log','Physical access review','Equipment and fire safety maintenance records']],
+['supplier','Supplier security policy','Legal team',c=>`Makes sure suppliers protect ${co(c)}'s information as carefully as the company does.`,'5.19 5.20 5.21 5.22',c=>[
+`A supplier register shows what each supplier can access and rates it High, Medium or Low risk.`,
+`High and Medium risk suppliers are security-checked before a contract is signed.`,
+`Contracts cover confidentiality, incident notice within 24 hours, the right to audit or see certificates, use of subcontractors, and return or deletion of data.`,
+...(c.pii?[`Suppliers that handle personal data sign a data processing agreement.`]:[]),
+`High-risk suppliers are reviewed every year and others every two years. Problems are tracked until closed.`,
+`Technology suppliers must tell the company about serious weaknesses in their products and components.`,
+`Supplier access ends on the day the contract ends.`],['Supplier register with risk ratings','Supplier security reviews','Supplier contracts with security terms']],
+['legal','Legal, privacy and records policy','Legal team',()=>`Makes sure legal, contractual and privacy duties are known and met.`,'5.31 5.32 5.33 5.34 5.5',c=>[
+`A register of legal, regulatory and contractual security requirements is kept and reviewed every six months.`,
+...(c.india?[`The register includes the Information Technology Act 2000 and the CERT-In Directions of April 2022.`]:[]),
+...(c.pii?[`Personal data is collected only for a stated purpose, kept only as long as needed, and disclosed only on a lawful basis.`,
+...(c.india?[`Duties under the Digital Personal Data Protection Act 2023 and its Rules are assigned to a named person, with their start dates tracked.`]:[]),
+...(c.eu?[`For people in the EU, records of processing are kept, and requests from individuals are answered within one month as GDPR requires.`]:[])]:[]),
+`Only licensed software is used, and licences are checked yearly. Open source licence terms are followed.`,
+`Records are protected from loss, change and unauthorised access for the full retention period.`],['Legal and contractual requirements register','Software licence records','Personal data inventory']],
+['incident','Incident management policy','IT team',()=>`Makes sure security incidents are reported quickly, handled well and learned from.`,'5.5 5.24 5.25 5.26 5.27 5.28 6.8',c=>[
+`Everyone reports suspected incidents to ${own(c)} as soon as they notice them.`,
+`Each report is logged and rated Low, Medium, High or Critical within four working hours. Work on Critical incidents starts within one hour.`,
+`The response follows set steps: contain, remove the cause, recover, confirm and close.`,
+...(c.india?[`Incidents of the types listed by CERT-In are reported to CERT-In within six hours of being noticed.`]:[]),
+...(c.eu&&c.pii?[`Where GDPR applies as controller, a personal data breach that puts people at risk is reported to the supervisory authority within 72 hours. As processor, the customer is told without undue delay.`]:[]),
+`Affected customers are told within the time set in their contract.`,
+`Evidence is collected so that it stays complete and unchanged, with a record of who handled it.`,
+`A review is held within ten working days of every High or Critical incident, and its actions are tracked until closed.`],['Incident log','Incident review reports','Incident response drill record']],
+['bcp','Business continuity policy','Management',c=>`Keeps ${co(c)}'s critical services running, and secure, during a serious disruption.`,'5.29 5.30 8.14',c=>[
+`A business impact analysis lists critical activities and how long each can stop. It is updated every year.`,
+`Critical systems are recovered within ${c.rto} hours. ${cap(c.backup)} backups set the most data that could be lost.`,
+`Written plans cover loss of ${c.mode==='remote'?'':'the office, '}internet, key staff, main suppliers and ${c.cloudUse?(c.cloud||'cloud')+' services':'servers'}.`,
+`Security controls stay in place during a disruption, or are replaced with equal ones approved by ${own(c)}.`,
+`The plans are tested at least once a year. Results and improvements are recorded.`,
+`Emergency contacts are checked every quarter and kept where they can be reached without company systems.`],['Business impact analysis','Continuity and recovery plans','Continuity test report']]
+].map(([id,title,team,why,ctl,text,ev])=>({id,title,team,why,ctl:ctl.split(' '),text,ev}));
+const CORE=[['Scope of the ISMS','4.3'],['Interested parties and their requirements','4.2'],['Risk assessment and treatment method','6.1'],['Approved Statement of Applicability','6.1.3'],['Competence records for ISMS roles','7.2'],['Document control list','7.5'],['Internal audit programme and report','9.2'],['Management review minutes','9.3'],['Nonconformity and corrective action log','10.2']];
+const inPack=c=>P.filter(p=>(p.id!=='sdlc'||c.dev)&&(p.id!=='remote'||c.mode!=='office')&&(p.id!=='phys'||c.mode!=='remote'));
+const lines=(c,p)=>c.text[p.id]||p.text(c);
+const auto=(c,id)=>{
+ if(!c.dev&&['8.4','8.25','8.26','8.27','8.28','8.29','8.31','8.33'].includes(id))return'No software is developed in scope';
+ if(id==='8.30'&&!(c.dev&&c.outdev))return'Development is not outsourced';
+ if(id==='6.7'&&c.mode==='office')return'Remote working is not permitted';
+ if(id==='5.23'&&!c.cloudUse)return'No cloud services are used in scope';
+ if(c.mode==='remote'&&['7.1','7.2','7.3','7.4','7.5','7.6','7.8','7.11','7.12'].includes(id))return'No company premises in scope';return''};
+const soa=c=>Object.entries(C).map(([id,t])=>{const o=c.soa[id],x=auto(c,id),on=o?o.on:!x;const by=inPack(c).filter(p=>p.ctl.includes(id)).map(p=>p.title);
+ return{id,t,on,by,why:o?.why??(on?(x?'':'Needed to treat identified risks'):x)}});
+const evid=c=>[...CORE.map(([t,r])=>({t,src:'Clause '+r})),...inPack(c).flatMap(p=>(p.id==='legal'&&!c.pii?p.ev.filter(e=>e!=='Personal data inventory'):p.ev).map(t=>({t,src:p.title})))];
+
+
+let list=[],cur={id:'sample',d:structuredClone(SAMPLE)},tab='policies',pid='isp',editing=false,undo=null,db=null,dl=null,ask=null,col=null,ready=false,busy=false,auth='in',uid=null,sb=null;
+const CFG=window.SB_CONFIG;
+const docName=c=>co(c)+' ISO 27001 policy pack.docx';
+let mt;const say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,5000)};
+const status=t=>$('save').textContent=t;
+const idle=()=>status(cur.id==='sample'?(CFG&&!col?'This is a made-up sample client. Sign in to save clients of your own.':'This is a made-up sample client. Changes to it are not saved. Choose New client to start your own.'):!ready?'Loading your saved clients…':col?'Saved privately to your account.':'Saving is not available in this view. Download your files before you close the page.');
+let q=Promise.resolve(),st;const dirty=new Map();
+function flush(){clearTimeout(st);for(const[id,d]of dirty){const data=JSON.parse(JSON.stringify(d));dirty.delete(id);
+ q=q.then(()=>col.doc(id).set(data)).then(()=>{if(!dirty.size)idle()},x=>status(x?.code==='conflict'?'Not saved. This client was changed on another device. Reload the page to get the newest copy.':'Could not save the last change. Edit again to retry, or download your files.'))}}
+function changed(){head();if(cur.id==='sample'||!col)return idle();status('Saving…');dirty.set(cur.id,cur.d);clearTimeout(st);st=setTimeout(flush,700)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&col)flush()});
+
+function head(){const c=cur.d,s=soa(c),e=evid(c);$('name').textContent=c.company||'New client';
+ $('facts').innerHTML=[[inPack(c).length,'policies drafted'],[s.filter(x=>x.on).length+' of 93','controls apply'],[e.filter(x=>c.check[x.t]===2).length+' of '+e.length,'evidence items ready']].map(([a,b])=>`<span><b>${a}</b> ${b}</span>`).join('');
+ $('client').innerHTML=`<option value="sample">Sample client</option>`+list.map(x=>`<option value="${esc(x.id)}">${esc(x.d.company||'Unnamed client')}</option>`).join('');$('client').value=cur.id}
+const TABS={details:'Client details',policies:'Policies',risks:'Risks',check:'Audit checklist',soa:'Applicability',versions:'Approval'};
+function draw(){head();idle();
+ $('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button role="tab" id="t-${k}" data-tab="${k}" aria-selected="${k===tab}">${v}</button>`).join('');
+ $('view').innerHTML=VIEW[tab](cur.d)}
+const F=(k,l,t='text',x='')=>`<label for="f-${k}">${l}<input id="f-${k}" data-f="${k}" type="${t}" value="${esc(cur.d[k])}" ${x}></label>`;
+const S=(k,l,o)=>`<label for="f-${k}">${l}<select id="f-${k}" data-f="${k}">${o.map(([v,t])=>`<option value="${v}" ${cur.d[k]===v?'selected':''}>${t}</option>`).join('')}</select></label>`;
+const K=(k,l)=>`<label class="ck" for="f-${k}"><input type="checkbox" id="f-${k}" data-f="${k}" ${cur.d[k]?'checked':''}>${l}</label>`;
+const dlb=(t='Download Word pack')=>dl?`<button class="go" data-a="docx">${t}</button>`:'';
+const VIEW={
+details:c=>`<fieldset><legend>Company</legend><div class="f">${F('company','Company name')}${F('business','What the company does')}${F('people','Number of people','number','min="1"')}${F('city','Main office city')}${F('owner','ISMS owner (name or role)')}${F('approver','Policy approver (name or role)')}${F('date','Effective date','date')}${S('mode','Where people work',[['office','Office only'],['hybrid','Office and home'],['remote','Fully remote']])}</div></fieldset>
+<fieldset><legend>Systems</legend><div class="f">${F('email','Email and files')}${F('cloud','Cloud platform')}${F('repo','Code repository')}</div></fieldset>
+<fieldset><legend>What applies</legend><div class="f" style="gap:4px 16px">${K('dev','Develops software')}${K('outdev','Uses outside developers')}${K('cloudUse','Uses cloud services')}${K('server','Has its own server room')}${K('pii','Handles personal data')}${K('india','Operates in India')}${K('eu','Handles data of people in the EU')}</div></fieldset>
+<fieldset><legend>Rules the company can really follow</legend><div class="f">${F('pw','Minimum password length','number','min="8" max="64"')}${S('review','Access reviews',[['monthly','Monthly'],['quarterly','Quarterly'],['every six months','Every six months']])}${S('backup','Backups',[['hourly','Hourly'],['daily','Daily'],['weekly','Weekly']])}${F('rto','Recovery target (hours)','number','min="1"')}${F('patch','Critical fixes within (days)','number','min="1"')}${F('logs','Keep logs for (days)','number','min="1"')}</div><p class="note">An auditor checks whether the company does what its policy says, so choose what it can keep up.</p></fieldset>
+<div class="row"><button class="go" data-tab="policies">See the policies</button>${cur.id!=='sample'?'<button data-a="copy">Duplicate client</button>':''}${dl&&cur.id!=='sample'?'<button data-a="export">Save a backup file</button>':''}<label class="file" for="imp">Open a backup file<input type="file" id="imp" accept=".json,application/json"></label>${cur.id!=='sample'?'<button data-a="del">Delete client</button>':''}</div>`,
+auth:()=>{const m=auth;return`<form id="authf" class="auth"><h2>${{in:'Sign in',up:'Create an account',forgot:'Reset your password',reset:'Choose a new password'}[m]}</h2>
+${m==='reset'?'':`<label for="em">Email<input id="em" type="email" autocomplete="email" required></label>`}${m==='forgot'?'':`<label for="pwd">Password<input id="pwd" type="password" autocomplete="${m==='in'?'current-password':'new-password'}" required ${m==='in'?'':'minlength="10"'}></label>${m==='in'?'':'<p class="note">At least 10 characters.</p>'}`}
+<button class="go" id="authgo">${{in:'Sign in',up:'Create account',forgot:'Send reset link',reset:'Save password'}[m]}</button><p id="autherr" role="alert"></p>
+<div class="row">${m==='in'?'<button type="button" data-m="up">Create an account</button><button type="button" data-m="forgot">Forgot password</button>':'<button type="button" data-m="in">Back to sign in</button>'}</div></form>`},
+risks:c=>`<h2>${c.risks.length?(open12(c)?open12(c)+' high '+(open12(c)===1?'risk needs':'risks need')+' treatment':'No high risk is waiting for treatment'):'No risks recorded yet'}</h2><p style="margin-top:12px">Score likelihood and impact from 1 to 5. A risk of 12 or more must be treated. ${c.risks.length?'':'Start from the common ones, then add what is particular to this client.'}</p>
+<div class="row acts"><button class="go" data-a="radd">Add a risk</button><button data-a="rcommon">Add common risks</button></div>
+${c.risks.map((x,n)=>{const f=(k,l,t='text')=>`<label for="r-${n}-${k}">${l}<input id="r-${n}-${k}" data-r="${n}" data-k="${k}" type="${t}" value="${esc(x[k]||(t==='number'?'':x[k]))}" ${t==='number'?'min="1" max="25"':''}></label>`,o=(k,l,a)=>`<label for="r-${n}-${k}">${l}<select id="r-${n}-${k}" data-r="${n}" data-k="${k}">${a.map(([v,t])=>`<option value="${v}" ${x[k]===v?'selected':''}>${t}</option>`).join('')}</select></label>`,five=[[0,'Not scored'],...[1,2,3,4,5].map(v=>[v,v])];
+return`<section class="risk"><div class="sc ${score(x)>=12?'hi':''}" id="sc-${n}"><b>${score(x)||'–'}</b>${score(x)>=12?'High':score(x)?'Acceptable':'Not scored'}</div><div class="f"><div class="wide">${f('t','What could go wrong')}</div>${o('l','Likelihood',five)}${o('i','Impact',five)}${o('treat','Decision',TREAT.map(v=>[v,v]))}${f('owner','Risk owner')}<div class="wide">${f('plan','What will be done')}</div>${f('after','Score after treatment','number')}${o('st','Progress',RST.map(v=>[v,v]))}<button data-a="rdel" data-n="${n}" style="align-self:end">Remove</button></div></section>`}).join('')}`,
+versions:c=>`<h2>Version ${esc(ver(c))}</h2><p style="margin-top:12px">When the approver has read and agreed the policies, record it here. The approved wording is kept, so you can show an auditor what was in force on any date.</p>
+<div class="f" style="align-items:end"><label for="v-by">Approved by<input id="v-by" value="${esc(c.approver)}"></label><label for="v-date">Approval date<input id="v-date" type="date" value="${today()}"></label><label for="v-note">What changed<input id="v-note" value="${c.versions.length?'':'First issue'}"></label><button class="go" data-a="approve">Record approval of ${c.versions.length?+c.versions.at(-1).n.split('.')[0]+1:1}.0</button></div><p class="note">This is a record, not an electronic signature. Keep the signed copy or approval email as proof.</p>
+${c.versions.length?`<table class="stack" style="margin-top:24px"><thead><tr><th>Version</th><th>Approved</th><th>By</th><th>Change</th><th></th></tr></thead><tbody>${c.versions.map((v,n)=>`<tr><td data-l="Version">${esc(v.n)}</td><td data-l="Approved">${esc(v.date)}</td><td data-l="By">${esc(v.by)}</td><td data-l="Change">${esc(v.note)}</td><td data-l=""><div class="row">${dl?`<button data-a="vdoc" data-n="${n}">Word</button>`:''}<button data-a="vback" data-n="${n}">Restore</button></div></td></tr>`).reverse().join('')}</tbody></table>`:''}`,
+policies:c=>{const ps=inPack(c);if(!ps.some(p=>p.id===pid))pid=ps[0].id;const p=ps.find(p=>p.id===pid),teams=[...new Set(ps.map(p=>p.team))],L=lines(c,p),n=ps.indexOf(p)+1;
+return`<div class="split"><div class="list">${teams.map(t=>`<h4>${t}</h4>`+ps.filter(p=>p.team===t).map(p=>`<button data-p="${p.id}" aria-current="${p.id===pid}">${p.title}</button>`).join('')).join('')}</div>
+<div><label id="jump" for="jumps">Policy<select id="jumps">${ps.map(p=>`<option value="${p.id}" ${p.id===pid?'selected':''}>${p.title}</option>`).join('')}</select></label>
+<div class="row acts">${dlb()}${editing?'<button data-a="done">Save wording</button><button data-a="cancel">Cancel</button>':'<button data-a="edit">Edit wording</button>'}${!editing&&c.text[p.id]?'<button data-a="reset">Use standard wording</button>':''}${!editing&&undo?.id===p.id&&undo.c===cur.id?'<button data-a="undo">Undo</button>':''}</div>
+<article class="doc"><h2>${p.title}</h2><dl>${meta(c,p,n).map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
+<h3>Purpose</h3><p>${esc(p.why(c))}</p><h3>Who it covers</h3><p>${esc(scope(c))}</p><h3>Policy</h3>
+${editing?`<label for="words">One rule on each line<textarea id="words">${esc(L.join('\n'))}</textarea></label>`:`<ol>${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`}
+<h3>Annex A controls</h3><p>${p.ctl.filter(i=>soa(c).find(s=>s.id===i).on).map(i=>i+' '+C[i]).join('; ')}</p><h3>Exceptions and review</h3><p>${esc(tail(c))}</p></article>
+${ask&&!editing?`<div class="ai"><label for="wish">Ask Claude to change this policy</label><div class="row"><input id="wish" placeholder="For example: we use contractors for night support" ${busy?'disabled':''}><button data-a="ai" ${busy?'disabled':''}>${busy?'Rewriting…':'Rewrite'}</button></div><p class="note">Uses your Claude account. The client details above are sent with the request.</p></div>`:''}</div></div>`},
+check:c=>{const e=evid(c),r=e.filter(x=>c.check[x.t]===2).length;return`<h2>${r} of ${e.length} evidence items ready</h2><div class="bar"><i style="width:${r/e.length*100}%"></i></div><p>Policies alone do not pass an audit. The auditor also asks for proof that each one is followed.</p>
+<table class="stack"><thead><tr><th>Evidence</th><th>Comes from</th><th>Status</th></tr></thead><tbody>${e.map((x,i)=>`<tr><td data-l="Evidence">${x.t}</td><td data-l="Comes from">${x.src}</td><td data-l="Status"><select id="e-${i}" data-e="${esc(x.t)}" aria-label="Status of ${esc(x.t)}">${['Not started','In progress','Ready'].map((s,j)=>`<option value="${j}" ${(c.check[x.t]||0)===j?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>`},
+soa:c=>{const s=soa(c);return`<h2>${s.filter(x=>x.on).length} controls apply, ${s.filter(x=>!x.on).length} are excluded</h2><p style="margin-top:12px">A first draft from the client details. Check each reason against the risk assessment, because an auditor will ask about every exclusion.</p>
+<table class="stack"><thead><tr><th>Control</th><th>Applies</th><th>Reason</th><th>Covered by</th></tr></thead><tbody>${s.map(x=>`<tr class="${x.on?'':'no'}"><td data-l="Control">${x.id} ${x.t}</td><td data-l="Applies"><input type="checkbox" id="s-${x.id}" data-s="${x.id}" ${x.on?'checked':''} aria-label="${x.id} applies"></td><td data-l="Reason"><input id="w-${x.id}" data-w="${x.id}" value="${esc(x.why)}" aria-label="Reason for ${x.id}"></td><td data-l="Covered by">${x.on?(x.by.join(', ')||'No policy yet'):'Not needed'}</td></tr>`).join('')}</tbody></table>`}};
+const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v;
+const snap=c=>{const{versions,check,risks,...x}=c;return structuredClone(x)};
+const ver=c=>{const v=c.versions.at(-1);return!v?'0.1 draft':JSON.stringify(canon(snap(c)))===JSON.stringify(canon(v.snap))?v.n:v.n+' with unapproved changes'};
+const TREAT=['Reduce','Avoid','Transfer','Accept'],RST=['Open','In progress','Done'];
+const score=x=>x.l*x.i,open12=c=>c.risks.filter(x=>score(x)>=12&&!(x.after>0&&x.after<12&&x.st==='Done')).length;
+const COMMON=c=>['Staff sign-in details stolen through phishing','Ransomware locks shared files and backups','A leaver keeps access after the last working day','A laptop or phone with company data is lost','A key supplier has a security breach','A backup cannot be restored when it is needed',...(c.cloudUse?['A cloud storage or access setting exposes data to the public']:[]),...(c.dev?['A vulnerable library or exposed secret reaches production']:[]),...(c.pii?['Personal data is sent to the wrong person']:[]),...(c.mode==='remote'?[]:['A power, fire or flood event closes the office'])];
+// Keep only known fields of the right type from files and storage.
+const str=(v,n=2000)=>typeof v==='string'?v.slice(0,n):'',int=(v,a,b)=>Number.isFinite(+v)?Math.min(b,Math.max(a,Math.round(+v))):a;
+function clean(d,deep=true){const o=structuredClone(BASE);if(!d||typeof d!=='object')return o;
+ for(const k in BASE){const v=d[k];if(typeof BASE[k]===typeof v&&typeof v!=='object')o[k]=typeof v==='string'?v.slice(0,300):typeof v==='number'?(v>=1?v:BASE[k]):v}
+ if(!['office','hybrid','remote'].includes(o.mode))o.mode='hybrid';
+ for(const p of P)if(Array.isArray(d.text?.[p.id])){const a=d.text[p.id].filter(x=>typeof x==='string'&&x.trim()).slice(0,80).map(x=>str(x));if(a.length)o.text[p.id]=a}
+ for(const[k,v]of Object.entries(d.check||{}))if([0,1,2].includes(v))o.check[k]=v;
+ for(const k in C)if(d.soa?.[k]&&typeof d.soa[k]==='object')o.soa[k]={on:!!d.soa[k].on,why:str(d.soa[k].why,500)};
+ if(Array.isArray(d.risks))o.risks=d.risks.slice(0,300).filter(x=>x&&typeof x==='object').map(x=>({t:str(x.t,300),l:int(x.l,0,5),i:int(x.i,0,5),treat:TREAT.includes(x.treat)?x.treat:'Reduce',owner:str(x.owner,120),plan:str(x.plan,1000),after:int(x.after,0,25),st:RST.includes(x.st)?x.st:'Open'}));
+ if(deep&&Array.isArray(d.versions))o.versions=d.versions.slice(-30).filter(x=>x?.snap).map(x=>({n:str(x.n,20),date:str(x.date,20),by:str(x.by,120),note:str(x.note,500),snap:snap(clean(x.snap,false))}));
+ return o}
+const meta=(c,p,n)=>[['Document',`ISMS-POL-${String(n).padStart(2,'0')}`],['Version',ver(c)],['Owner',c.owner||'To be named'],['Approver',c.approver||'To be named'],['Effective',c.date||'To be set']];
+const scope=c=>`All employees, contractors and third parties who use ${co(c)}'s information or systems${c.city&&c.mode!=='remote'?`, at the ${c.city} office${c.mode==='hybrid'?' and when working remotely':''}`:c.mode==='remote'?', wherever they work':''}.`;
+const tail=c=>`Exceptions need written approval from ${own(c)}, a reason and an end date. This policy is reviewed at least once a year and after any major change or incident.`;
+
+function addClient(d){if(CFG&&!col){tab='auth';auth='in';draw();return}const x={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),d};list.push(x);cur=x;tab='details';editing=false;draw();changed();scrollTo(0,0)}
+document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id!=='authf')return;const em=$('em')?.value.trim(),pw=$('pwd')?.value,g=$('authgo'),m=auth,back=location.origin+location.pathname;g.disabled=true;$('autherr').textContent='';
+ let r;try{r=m==='in'?await sb.auth.signInWithPassword({email:em,password:pw}):m==='up'?await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:back}}):m==='forgot'?await sb.auth.resetPasswordForEmail(em,{redirectTo:back}):await sb.auth.updateUser({password:pw})}catch(x){r={error:x}}
+ if($('authgo'))$('authgo').disabled=false;
+ if(r.error){if($('autherr'))$('autherr').textContent=r.error.message||'That did not work. Check your connection and try again.';return}
+ if(m==='up'&&!r.data?.session)$('autherr').textContent='Check your email for a link to confirm your account.';
+ if(m==='forgot')$('autherr').textContent='If that address has an account, a reset link is on its way.';
+ if(m==='reset'){tab='policies';draw();say('Password changed.')}});
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const c=cur.d,p=P.find(p=>p.id===pid);
+ if(b.id==='new'){if(!ready)return say('Your saved clients are still loading. Try again in a moment.');if(CFG&&!col){tab='auth';auth='in';draw();$('em').focus();return}const x={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),d:structuredClone({...BASE,date:today()})};list.push(x);cur=x;tab='details';editing=false;draw();$('f-company').focus();return}
+ if(b.id==='acct'){if(!uid){tab='auth';auth='in';draw();$('em').focus();return}flush();await q;await sb.auth.signOut();return}
+ if(b.dataset.m){auth=b.dataset.m;draw();$('em').focus();return}
+ if(b.dataset.tab){tab=b.dataset.tab;editing=false;draw();if(b.closest('main'))scrollTo(0,0);return}
+ if(b.dataset.p){pid=b.dataset.p;editing=false;draw();return}
+ const a=b.dataset.a;if(!a)return;
+ const put=v=>{undo={id:p.id,c:cur.id,v:c.text[p.id]};if(v)c.text[p.id]=v;else delete c.text[p.id]};
+ const fileOut=async(name,data,ok)=>{b.disabled=true;try{await dl.save({filename:name,data});say(ok)}catch(x){if(x?.code!=='declined')say('The file could not be saved here. Try opening the page in a browser.')}b.disabled=false};
+ if(a==='copy'){addClient({...structuredClone(c),company:c.company+' (copy)',versions:[]});return}
+ if(a==='export'){fileOut(co(c)+' backup.json',JSON.stringify({kind:'iso-policy-builder',client:c}),'Backup saved.');return}
+ if(a==='radd'){c.risks.push({t:'',l:0,i:0,treat:'Reduce',owner:'',plan:'',after:0,st:'Open'});draw();changed();$(`r-${c.risks.length-1}-t`).focus()}
+ if(a==='rcommon'){const have=new Set(c.risks.map(x=>x.t)),add=COMMON(c).filter(t=>!have.has(t));for(const t of add)c.risks.push({t,l:0,i:0,treat:'Reduce',owner:'',plan:'',after:0,st:'Open'});draw();changed();say(add.length?add.length+' risks added. Score each one for this client.':'The common risks are already in the list.')}
+ if(a==='rdel'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Remove for good?';return}c.risks.splice(+b.dataset.n,1);draw();changed()}
+ if(a==='approve'){const by=$('v-by').value.trim(),date=$('v-date').value;if(!by||!date)return say('Fill in who approved it and when.');const n=(c.versions.length?+c.versions.at(-1).n.split('.')[0]+1:1)+'.0';c.versions.push({n,date,by,note:$('v-note').value.trim(),snap:snap(c)});c.versions=c.versions.slice(-30);draw();changed();say('Version '+n+' recorded.')}
+ if(a==='vdoc'){const n=+b.dataset.n,v=c.versions[n];const o={...clean(v.snap),check:c.check,risks:c.risks,versions:c.versions.slice(0,n+1)};fileOut(co(o)+' ISO 27001 policy pack v'+v.n+'.docx',await docx(o),'Word pack saved.')}
+ if(a==='vback'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Replace current wording?';return}Object.assign(c,snap(clean(c.versions[+b.dataset.n].snap)));draw();changed();say('Restored as the current wording.')}
+ if(a==='edit'){editing=true;draw();$('words').focus()}
+ if(a==='cancel'){editing=false;draw()}
+ if(a==='done'){const v=$('words').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!v.length)return say('Keep at least one rule in the policy.');if(v.join('\n')!==lines(c,p).join('\n'))put(v);editing=false;draw();changed()}
+ if(a==='reset'){put(null);draw();changed()}
+ if(a==='undo'){const v=undo.v;if(v)c.text[p.id]=v;else delete c.text[p.id];undo=null;draw();changed()}
+ if(a==='del'){if(b.dataset.sure){const id=cur.id;dirty.delete(id);list=list.filter(x=>x.id!==id);if(col)q=q.then(()=>col.doc(id).delete()).catch(()=>say('Could not delete the client. It may come back when you reopen the page.'));cur={id:'sample',d:structuredClone(SAMPLE)};tab='policies';draw()}else{b.dataset.sure=1;b.textContent='Delete for good?'}}
+ if(a==='docx'){b.disabled=true;try{const f=await docx(c);await dl.save({filename:docName(c),data:f});say('Word pack saved.')}catch(x){if(x?.code!=='declined')say('The file could not be saved here. Try opening the page in a browser.')}b.disabled=false}
+ if(a==='ai'){const w=$('wish').value.trim();if(!w)return say('Say what should change first.');const at=cur;busy=true;draw();
+  try{const {text,check,soa:_,risks,versions,...info}=c;const r=await ask.json(`You edit information security policies for ISO/IEC 27001:2022. Rewrite the rules of one policy to include the requested change. Keep every rule that the change does not affect. Use plain, short, testable sentences. Do not claim certification or invent facts about the company.\nCompany details: ${JSON.stringify(info)}\nPolicy: ${p.title}\nCurrent rules: ${JSON.stringify(lines(c,p))}\nRequested change: ${w}\nReply with only a JSON array of strings, one rule each.`,{cache:false});
+   if(!Array.isArray(r)||!r.length||!r.every(x=>typeof x==='string'))throw{code:'invalid_json'};
+   undo={id:p.id,c:at.id,v:c.text[p.id]};c.text[p.id]=r.map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean);busy=false;if(cur===at){draw();changed()}else{if(col&&at.id!=='sample'){dirty.set(at.id,at.d);flush()}draw()}say('Policy rewritten. Read it through before you use it.')}
+  catch(x){busy=false;if(x?.code==='not_granted')ask=null;draw();say(x?.code==='rate_limited'?'Claude is busy. Try again in a minute.':x?.code==='not_granted'?'Claude is turned off for this page. You can still edit the wording yourself.':'The rewrite did not work. The policy is unchanged.')}}
+});
+document.addEventListener('input',e=>{const t=e.target,c=cur.d;if(t.dataset.f){const k=t.dataset.f;if(t.type==='checkbox')c[k]=t.checked;else if(t.type==='number'){const n=+t.value;if(!(n>=(+t.min||1)))return;c[k]=n}else c[k]=t.value;changed()}
+ if(t.dataset.r&&t.tagName==='INPUT'){c.risks[+t.dataset.r][t.dataset.k]=t.type==='number'?int(t.value,0,25):t.value;changed()}
+ if(t.dataset.w){const id=t.dataset.w;c.soa[id]={on:soa(c).find(x=>x.id===id).on,why:t.value};changed()}});
+document.addEventListener('change',e=>{const t=e.target,c=cur.d;
+ if(t.id==='client'){if(col)flush();cur=list.find(x=>x.id===t.value)||{id:'sample',d:structuredClone(SAMPLE)};editing=false;draw()}
+ if(t.dataset.r&&t.tagName==='SELECT'){const k=t.dataset.k;c.risks[+t.dataset.r][k]=k==='l'||k==='i'?+t.value:t.value;const id=t.id;draw();changed();$(id).focus()}
+ if(t.id==='imp'){const f=t.files[0];if(!f)return;f.text().then(x=>{const j=JSON.parse(x);if(j?.kind!=='iso-policy-builder')throw 0;addClient(clean(j.client));say('Backup opened as a new client.')}).catch(()=>say('That is not a backup file from this tool.'))}
+ if(t.id==='jumps'){pid=t.value;editing=false;draw()}
+ if(t.dataset.e){c.check[t.dataset.e]=+t.value;const id=t.id;draw();changed();$(id).focus()}
+ if(t.dataset.s){const id=t.dataset.s,x=auto(c,id);if(t.checked===!x)delete c.soa[id];else c.soa[id]={on:t.checked,why:''};draw();changed();$((c.soa[id]?'w-':'s-')+id).focus()}});
+
+async function docx(c){const X=s=>esc(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
+ const para=(t,s,x='')=>`<w:p><w:pPr>${s?`<w:pStyle w:val="${s}"/>`:''}${x}</w:pPr><w:r><w:t xml:space="preserve">${X(t)}</w:t></w:r></w:p>`;
+ const ps=inPack(c),num=i=>`<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${i}"/></w:numPr>`;
+ const tbl=(w,rows,hd=true)=>`<w:tbl><w:tblPr><w:tblW w:w="${w.reduce((a,b)=>a+b)}" w:type="dxa"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="B9C6CC"/>`).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${w.map(x=>`<w:gridCol w:w="${x}"/>`).join('')}</w:tblGrid>${rows.map((r,i)=>`<w:tr><w:trPr><w:cantSplit/>${hd&&!i?'<w:tblHeader/>':''}</w:trPr>${r.map((t,j)=>`<w:tc><w:tcPr><w:tcW w:w="${w[j]}" w:type="dxa"/>${(hd&&!i)||(!hd&&!j)?'<w:shd w:val="clear" w:color="auto" w:fill="E3ECF0"/>':''}</w:tcPr>${para(t,'Cell')}</w:tc>`).join('')}</w:tr>`).join('')}</w:tbl>`;
+ const S=soa(c);let b=para(co(c),'Title')+para('Information security policies for ISO/IEC 27001:2022','Subtitle')+para('Version '+ver(c))+(/^\d+\.0$/.test(ver(c))?para('Approved by '+c.versions.at(-1).by+' on '+c.versions.at(-1).date):para('Draft for review. A competent person must check every rule against the risk assessment, the law and actual practice before approval.'))+para('Contents','H0')+[...ps.map(p=>p.title),'Statement of Applicability',...(c.risks.length?['Risk register']:[]),'Audit evidence checklist',...(c.versions.length?['Version history']:[])].map((t,i)=>para(`${i+1}. ${t}`)).join('');
+ ps.forEach((p,i)=>{b+=para(p.title,'Heading1')+tbl([2400,6626],meta(c,p,i+1),false)+para('Purpose','Heading2')+para(p.why(c))+para('Who it covers','Heading2')+para(scope(c))+para('Policy','Heading2')+lines(c,p).map(t=>para(t,'',num(i+1))).join('')+para('Annex A controls','Heading2')+para(p.ctl.filter(k=>S.find(s=>s.id===k).on).map(k=>k+' '+C[k]).join('; '))+para('Exceptions and review','Heading2')+para(tail(c))});
+ b+=para('Statement of Applicability','Heading1')+tbl([2900,900,2700,2526],[['Control','Applies','Reason','Covered by'],...S.map(x=>[x.id+' '+x.t,x.on?'Yes':'No',x.why,x.on?x.by.join(', ')||'No policy yet':'Not needed'])]);
+ if(c.risks.length)b+=para('Risk register','Heading1')+tbl([2700,800,1100,2626,900,900],[['Risk and owner','Score','Decision','Treatment','After','Progress'],...c.risks.map(x=>[x.t+(x.owner?' ('+x.owner+')':''),score(x)?String(score(x)):'Not scored',x.treat,x.plan,x.after?String(x.after):'',x.st])]);
+ b+=para('Audit evidence checklist','Heading1')+tbl([4300,3126,1600],[['Evidence','Comes from','Status'],...evid(c).map(x=>[x.t,x.src,['Not started','In progress','Ready'][c.check[x.t]||0]])]);
+ if(c.versions.length)b+=para('Version history','Heading1')+tbl([1200,1600,2400,3826],[['Version','Approved','By','Change'],...c.versions.map(v=>[v.n,v.date,v.by,v.note])]);
+ const ns='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"',h='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+ const sty=(id,n,sz,x='',r='')=>`<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${n}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr>${x}</w:pPr><w:rPr>${r}<w:sz w:val="${sz}"/></w:rPr></w:style>`;
+ const G='<w:rFonts w:ascii="Georgia" w:hAnsi="Georgia"/><w:b/>',W='application/vnd.openxmlformats-officedocument.wordprocessingml.',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
+ const z=new JSZip();
+ z.file('[Content_Types].xml',h+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${W}document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${W}styles+xml"/><Override PartName="/word/numbering.xml" ContentType="${W}numbering+xml"/><Override PartName="/word/footer1.xml" ContentType="${W}footer+xml"/></Types>`);
+ z.file('_rels/.rels',h+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}officeDocument" Target="word/document.xml"/></Relationships>`);
+ z.file('word/_rels/document.xml.rels',h+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}styles" Target="styles.xml"/><Relationship Id="rId2" Type="${R}numbering" Target="numbering.xml"/><Relationship Id="rId3" Type="${R}footer" Target="footer1.xml"/></Relationships>`);
+ z.file('word/styles.xml',h+`<w:styles ${ns}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:lang w:val="en-IN"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:style>${sty('Title','Title',56,'<w:spacing w:before="1200" w:after="120"/>',G)}${sty('Subtitle','Subtitle',28,'<w:spacing w:after="480"/>','<w:color w:val="235C76"/>')}${sty('H0','Contents heading',30,'<w:spacing w:before="480" w:after="120"/>',G)}${sty('Heading1','heading 1',36,'<w:keepNext/><w:pageBreakBefore/><w:spacing w:after="200"/><w:outlineLvl w:val="0"/>',G)}${sty('Heading2','heading 2',26,'<w:keepNext/><w:spacing w:before="280" w:after="80"/><w:outlineLvl w:val="1"/>',G)}${sty('Cell','Table cell',20,'<w:spacing w:before="50" w:after="50" w:line="240" w:lineRule="auto"/>')}</w:styles>`);
+ z.file('word/numbering.xml',h+`<w:numbering ${ns}>${ps.map((_,i)=>`<w:abstractNum w:abstractNumId="${i}"><w:multiLevelType w:val="singleLevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="480" w:hanging="480"/></w:pPr></w:lvl></w:abstractNum>`).join('')}${ps.map((_,i)=>`<w:num w:numId="${i+1}"><w:abstractNumId w:val="${i}"/></w:num>`).join('')}</w:numbering>`);
+ z.file('word/footer1.xml',h+`<w:ftr ${ns}><w:p><w:r><w:t xml:space="preserve">${X(co(c))} | Internal | Version ${X(ver(c))} | Page </w:t></w:r><w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple></w:p></w:ftr>`);
+ z.file('word/document.xml',h+`<w:document ${ns}><w:body>${b}<w:p/><w:sectPr><w:footerReference w:type="default" r:id="rId3"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1300" w:left="1440" w:header="700" w:footer="600" w:gutter="0"/></w:sectPr></w:body></w:document>`);
+ return z.generateAsync({type:'blob',compression:'DEFLATE'})}
+draw();
+const redraw=()=>{if(!editing&&!$('view').contains(document.activeElement))draw()};
+const use=n=>Promise.resolve(window.claude?.use?.(n)).catch(()=>null);
+const pull=async k=>{const s=await k.get();list=s.docs.map(d=>({id:d.id,d:clean(d.data())}));col=k};
+if(!CFG){use('downloads').then(x=>{dl=x&&window.JSZip?x:null;redraw()});use('sample').then(x=>{ask=x;redraw()});
+(async()=>{const timer=setTimeout(()=>{if(!ready){status('Your saved clients are taking a while to load…')}},10000);
+ try{db=await use('db');const u=await use('user'),id=db&&u&&await u.id();
+  if(id)await pull(db.collection('data/users/'+id))}
+ catch{say('Your saved clients could not be loaded. Reload the page to try again.')}
+ clearTimeout(timer);ready=true;if(list.length&&cur.id==='sample'&&!editing)cur=list[0];redraw();head();idle()})()}
+else{ // Standalone site: Supabase account and database.
+ dl={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data])),a=document.createElement('a');a.href=u;a.download=filename.replace(/[\\/:*?"<>|]/g,' ');a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)}};if(!window.JSZip)dl=null;
+ $('acct').hidden=false;
+ if(!window.supabase){ready=true;draw();status('The account service could not load. Check your connection and reload.')}
+ else{sb=supabase.createClient(CFG.url,CFG.key);
+ const store=()=>{const rev=new Map(),T=()=>sb.from('clients'),ok=r=>{if(r.error)throw r.error;return r.data};return{
+  get:async()=>({docs:ok(await T().select('id,data,rev').order('created_at')).map(x=>(rev.set(x.id,x.rev),{id:x.id,data:()=>x.data}))}),
+  doc:id=>({set:async data=>{if(rev.has(id)){const d=ok(await T().update({data}).eq('id',id).eq('rev',rev.get(id)).select('rev'));if(!d.length)throw{code:'conflict'};rev.set(id,d[0].rev)}else{const d=ok(await T().insert({id,data}).select('rev'));rev.set(id,d[0].rev)}},
+  delete:async()=>{ok(await T().delete().eq('id',id));rev.delete(id)}})}};
+ const signed=async(ev,s)=>{const n=s?.user?.id||null;if(ev==='PASSWORD_RECOVERY'){tab='auth';auth='reset'}
+  if(n===uid&&ready){if(ev==='PASSWORD_RECOVERY')draw();return}
+  uid=n;col=null;list=[];dirty.clear();cur={id:'sample',d:structuredClone(SAMPLE)};editing=false;$('acct').textContent=n?'Sign out':'Sign in';
+  if(n){ready=false;if(tab==='auth'&&auth!=='reset')tab='policies';draw();const k=store();try{await pull(k)}catch{if(uid===n)say('Your saved clients could not be loaded. Reload the page to try again.')}if(uid!==n)return;if(list.length)cur=list[0]}
+  ready=true;draw()};
+ sb.auth.onAuthStateChange((ev,s)=>setTimeout(()=>signed(ev,s),0))}}
+}
+</script>
+
+</body>
+</html>
